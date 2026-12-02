@@ -1,6 +1,6 @@
 {
   "name": "meshgrab",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Browser extension: detect/download 3D models, convert GLB/OBJ/FBX/STL/3MF, upscale PBR textures, export maps",
   "scripts": {
     "build": "node build.mjs"

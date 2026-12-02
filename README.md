@@ -16,7 +16,8 @@
 2. **Network + byte sniffing** – by extension/MIME, plus a peek at the first bytes of extension-less downloads (also covers Web Workers).
 3. **Page history** – Resource Timing replay finds models the page loaded before the extension attached; use **⟳ Reload tab** for a clean capture.
 4. **Live three.js scenes** – exported to GLB on demand (shown as “Live 3D scene”).
-5. **Paste links** – popup box downloads direct links (type/filename resolved automatically); the workbench has a link loader too.
+5. **Previews** – every entry in the popup gets a small rendered thumbnail of the actual model (cached locally), so you can tell models apart at a glance.
+6. **Paste links** – popup box downloads direct links (type/filename resolved automatically); the workbench has a link loader too.
 
 ## Limits (be aware)
 - Live-scene capture needs three.js (not Babylon/PlayCanvas custom engines); encrypted/proprietary streams (e.g. Sketchfab) and server-side-gated downloads can't be read. Expired signed links won't download.

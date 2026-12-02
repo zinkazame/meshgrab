@@ -1,7 +1,9 @@
 import { fmtBytes, filenameFromUrl, extFromUrl, extFromMime, sniffBytes, MODEL_EXTS } from './lib/sniff.js';
 import { fetchModel, probeLink } from './lib/transfer.js';
+import { thumbnailFor, getCached, putCached } from './lib/thumb.js';
 const $ = (s) => document.querySelector(s);
 let tab, items = [];
+let thumbCache = {}; let renderQueue = []; let rendering = false; const failed = new Set();
 const status = (t, cls = '') => { $('#status').textContent = t || ''; $('#status').className = 'status ' + cls; };
 const lstatus = (t, cls = '') => { $('#linkstatus').textContent = t || ''; $('#linkstatus').className = 'status ' + cls; };
 const RANK = ['glb', 'gltf', 'vrm', 'fbx', 'obj', 'stl', '3mf', 'ply', 'dae', '3ds', 'drc', 'usdz'];
@@ -12,7 +14,9 @@ const fileNameFor = (it) => it.label && it.source === 'api' ? safe(it.label) + '
 async function load() {
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   items = (await chrome.runtime.sendMessage({ type: 'list', tabId: tab.id })) || [];
+  thumbCache = await getCached(items).catch(() => ({}));
   render();
+  pump();
 }
 function groups() {
   const g = new Map();
@@ -20,14 +24,20 @@ function groups() {
   return [...g.values()].map((arr) => arr.sort((a, b) => rank(a.ext) - rank(b.ext)));
 }
 function render() {
+  renderQueue = [];
   const ul = $('#list'); ul.innerHTML = '';
   const gs = groups();
   $('#count').textContent = gs.length ? gs.length + ' model' + (gs.length > 1 ? 's' : '') : '';
   $('#empty').hidden = gs.length > 0; $('#bulk').hidden = gs.length < 2;
   for (const arr of gs) {
     const first = arr[0]; const li = document.createElement('li'); li.className = 'card';
-    const th = document.createElement('div'); th.className = 'th';
-    if (first.thumb || arr.find((a) => a.thumb)) th.style.backgroundImage = `url("${(first.thumb || arr.find((a) => a.thumb).thumb).replace(/"/g, '%22')}")`; else th.textContent = '◆';
+    const th = document.createElement('div'); th.className = 'th'; th.dataset.ext = first.ext;
+    const apiThumb = first.thumb || (arr.find((a) => a.thumb) || {}).thumb;
+    const setImg = (src, onerr) => { const im = new Image(); im.alt = ''; im.onload = () => { th.textContent = ''; th.append(im); th.classList.add('has'); }; if (onerr) im.onerror = onerr; im.src = src; };
+    const placeholder = () => { th.innerHTML = '<span class="ph">◆</span><span class="ex"></span>'; th.querySelector('.ex').textContent = first.ext; };
+    const cached = thumbCache[first.url];
+    const queueRender = () => { placeholder(); th.classList.add('pending'); renderQueue.push({ it: arr[0], th, setImg }); };
+    if (cached) setImg(cached, queueRender); else if (apiThumb) setImg(apiThumb, queueRender); else queueRender();
     const main = document.createElement('div'); main.className = 'main';
     const title = first.label || first.name || filenameFromUrl(first.url, first.ext);
     const meta = [fmtBytes(first.size), first.source === 'api' ? 'workspace' : first.source, first.url.startsWith('blob:') || first.url.startsWith('scene:') ? 'in-page' : (() => { try { return new URL(first.url).hostname; } catch { return ''; } })()].filter(Boolean).join(' · ');
@@ -41,6 +51,21 @@ function render() {
     const wb = document.createElement('button'); wb.className = 'wb'; wb.textContent = 'Convert / Textures…'; wb.onclick = () => openWb(arr[0]); chips.append(wb);
     li.append(th, main); ul.append(li);
   }
+}
+// Render previews one at a time (visible cards first); results are cached for next time.
+async function pump() {
+  if (rendering) return; rendering = true;
+  try {
+    while (renderQueue.length) {
+      const job = renderQueue.shift();
+      if (!job.th.isConnected || failed.has(job.it.url)) { job.th.classList.remove('pending'); continue; }
+      try {
+        const url = await thumbnailFor(job.it, { tabId: tab.id });
+        job.setImg(url); job.th.classList.remove('pending');
+        putCached(job.it.url, url).catch(() => {});
+      } catch (e) { failed.add(job.it.url); job.th.classList.remove('pending'); job.th.title = 'No preview: ' + (e.message || e); }
+    }
+  } finally { rendering = false; }
 }
 async function download(it, btn) {
   if (btn) btn.disabled = true;
