@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"><title>MeshGrab</title></head>
+<body>
+<header><div class="logo">◆ MeshGrab <span id="count" class="cnt"></span></div><div class="hbtns"><button id="reload" title="Reload tab to capture everything it loads">⟳ Reload tab</button><button id="rescan" title="Rescan page">↻</button><button id="clear" title="Clear list">⌫</button></div></header>
+<section class="paste">
+  <textarea id="links" rows="2" spellcheck="false" placeholder="Paste model links (one per line) — GLB, FBX, OBJ, STL, 3MF, USDZ…"></textarea>
+  <div class="btns"><button id="dl-links" class="primary">Download links</button><button id="wb-link">Convert…</button></div>
+  <div id="linkstatus" class="status"></div>
+</section>
+<div class="bulk" id="bulk" hidden>
+  <span>Download all as</span>
+  <select id="pref"><option value="best">best available</option><option>glb</option><option>fbx</option><option>obj</option><option>stl</option><option>3mf</option><option>usdz</option></select>
+  <button id="dl-all" class="primary">Download all</button>
+</div>
+<div id="status" class="status"></div>
+<ul id="list"></ul>
+<div id="empty" class="empty" hidden>
+  <p><b>No 3D models detected yet.</b></p>
+  <p>Open a model or your workspace on the page, then press ↻. If the page was already open before MeshGrab was installed, press <b>⟳ Reload tab</b> so everything it loads is captured. You can also paste direct links above.</p>
+</div>
+<footer><button id="open">Open workbench (local file)</button></footer>
+<script src="popup.js"></script></body></html>
