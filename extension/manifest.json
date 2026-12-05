@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "MeshGrab — 3D Model Downloader & Converter",
+  "version": "1.2.0",
+  "description": "Detect and download 3D models from any page, convert GLB/OBJ/FBX/STL/3MF, upscale PBR textures to 4K/8K and export texture maps.",
+  "minimum_chrome_version": "111",
+  "permissions": ["webRequest", "downloads", "storage", "tabs", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "MeshGrab",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+  },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_start", "all_frames": true },
+    { "matches": ["<all_urls>"], "js": ["injected.js"], "run_at": "document_start", "all_frames": true, "world": "MAIN" }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

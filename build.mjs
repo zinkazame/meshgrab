@@ -1,7 +1,7 @@
 import { build } from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
-const out = 'dist';
+const out = 'extension';
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out + '/draco', { recursive: true });
 const common = { bundle: true, minify: false, sourcemap: false, target: 'chrome110', logLevel: 'warning' };
 await build({ ...common, entryPoints: { background: 'src/background.js' }, outdir: out, format: 'esm' });

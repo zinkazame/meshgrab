@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeshGrab Workbench</title><link rel="stylesheet" href="workbench.css"></head>
+<body>
+<div id="app">
+  <aside>
+    <div class="brand">◆ MeshGrab <span class="ver">workbench</span></div>
+    <div class="load">
+      <label class="btn primary" for="file">Open file(s)…</label>
+      <input id="file" type="file" multiple hidden accept=".glb,.gltf,.obj,.mtl,.fbx,.stl,.3mf,.ply,.dae,.3ds,.drc,.vrm,.usdz,.png,.jpg,.jpeg,.bin,.webp">
+      <div class="row" style="margin-top:8px"><input id="linkin" type="url" placeholder="…or paste a model link" style="flex:1;font:inherit;background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 8px"><button id="linkgo" class="btn">Load</button></div>
+      <div class="hint">…or drop a model (plus its .mtl / textures / .bin) onto the viewport.</div>
+    </div>
+    <nav id="tabs"><button data-t="model" class="on">Model</button><button data-t="convert">Convert</button><button data-t="tex">Textures</button><button data-t="maps">Maps</button></nav>
+
+    <section id="p-model" class="panel on">
+      <div id="stats" class="kv"><div class="muted">No model loaded.</div></div>
+      <h4>View</h4>
+      <label class="chk"><input type="checkbox" id="v-wire"> Wireframe</label>
+      <label class="chk"><input type="checkbox" id="v-clay"> Clay (no textures)</label>
+      <label class="chk"><input type="checkbox" id="v-grid" checked> Grid</label>
+      <label class="chk"><input type="checkbox" id="v-rot"> Auto-rotate</label>
+      <label class="row">Background <input type="color" id="v-bg" value="#14161b"></label>
+      <label class="row">Exposure <input type="range" id="v-exp" min="0.2" max="3" step="0.05" value="1"></label>
+    </section>
+
+    <section id="p-convert" class="panel">
+      <h4>Target formats</h4>
+      <div class="fmts" id="fmts"></div>
+      <h4>Options</h4>
+      <label class="row">Units <select id="o-units"><option value="m">meters</option><option value="cm">centimeters</option><option value="mm">millimeters</option></select></label>
+      <label class="row">Up axis <select id="o-up"><option value="Y">Y-up (glTF, Unity)</option><option value="Z">Z-up (Blender, CAD, 3D print)</option></select></label>
+      <label class="row">Texture files <select id="o-tf"><option value="png">PNG (lossless)</option><option value="jpg">JPG for colour maps</option></select></label>
+      <label class="chk"><input type="checkbox" id="o-embed" checked> Embed textures in FBX</label>
+      <label class="chk"><input type="checkbox" id="o-zip"> Always bundle as .zip</label>
+      <button class="btn primary wide" id="btn-export">Convert &amp; download</button>
+      <div class="hint">Transforms are baked. STL has no colours/UVs. GLB/glTF keep animation, skins and PBR; OBJ/FBX/3MF are exported as static meshes.</div>
+    </section>
+
+    <section id="p-tex" class="panel">
+      <h4>Upscale textures</h4>
+      <label class="row">Target <select id="u-res"><option value="2048">2K (2048)</option><option value="4096" selected>4K (4096)</option><option value="8192">8K (8192)</option></select></label>
+      <label class="row">Detail <input type="range" id="u-sharp" min="0" max="1.5" step="0.05" value="0.5"><span id="u-sharp-v">0.5</span></label>
+      <label class="chk"><input type="checkbox" id="u-keep" checked> Keep aspect ratio (resize longest side)</label>
+      <label class="chk"><input type="checkbox" id="u-only" checked> Only enlarge (skip textures already ≥ target)</label>
+      <button class="btn primary wide" id="btn-up-all">Upscale all textures</button>
+      <div class="hint">Lanczos-3 resampling with map-aware handling (normal maps re-normalised, scalar maps clamped, alpha preserved) plus mild detail sharpening. This is classical resampling, not generative AI — it won't invent detail that isn't there.</div>
+      <div id="texlist"></div>
+    </section>
+
+    <section id="p-maps" class="panel">
+      <h4>Export PBR maps</h4>
+      <div class="chips" id="mapsel"></div>
+      <label class="row">Format <select id="m-fmt"><option value="png">PNG</option><option value="jpg">JPG (colour only)</option></select></label>
+      <label class="row">Normal map <select id="m-nrm"><option value="keep">Keep as is (OpenGL / glTF)</option><option value="dx">Flip green → DirectX</option></select></label>
+      <label class="chk"><input type="checkbox" id="m-split" checked> Split packed ORM into separate greyscale maps</label>
+      <label class="chk"><input type="checkbox" id="m-alpha" checked> Extract alpha as opacity map</label>
+      <button class="btn primary wide" id="btn-maps">Export maps (.zip)</button>
+      <div class="hint">Channels follow three.js/glTF: AO = R, Roughness = G, Metallic = B. Exports use the current (possibly upscaled) resolution.</div>
+    </section>
+    <div id="status" class="status"></div>
+  </aside>
+  <main id="view"><canvas id="cv"></canvas><div id="drop" hidden>Drop model files here</div><div id="busy" hidden><div class="spin"></div><span id="busytx"></span><div class="bar"><i id="busybar"></i></div></div></main>
+</div>
+<script src="workbench.js"></script></body></html>
